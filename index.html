@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="A sample personal finance dashboard. All data is fictional.">
+  <title>Artha | Personal finance demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="forecast-model.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="timeline.js" defer></script>
+  <script src="forecasts.js" defer></script>
+  <script src="trackers.js" defer></script>
+  <script src="voice.js" defer></script>
+</head>
+<body>
+  <div class="demo-banner"><span class="demo-dot"></span> DEMO MODE <span class="banner-divider"></span> All names and numbers are fictional. Do not enter real financial data.</div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="Artha, go to overview">
+        <span class="brand-mark">a<span>.</span></span>
+        <span><strong>artha</strong><small>YOUR MONEY, CLEARLY</small></span>
+      </a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="navigation" aria-label="Main navigation">
+        <a class="nav-link" href="#overview"><span class="nav-icon" aria-hidden="true">&#9635;</span> Overview</a>
+        <a class="nav-link" href="#detail-savings" data-detail="savings"><span class="nav-icon" aria-hidden="true">&#9673;</span> Savings</a>
+        <a class="nav-link" href="#detail-loans" data-detail="loans"><span class="nav-icon" aria-hidden="true">&#9671;</span> Loans</a>
+        <a class="nav-link" href="#detail-investments" data-detail="investments"><span class="nav-icon" aria-hidden="true">&#9636;</span> Investments</a>
+        <a class="nav-link" href="#trackers"><span class="nav-icon" aria-hidden="true">&#9638;</span> Trackers</a>
+        <a class="nav-link" href="#alert-settings"><span class="nav-icon" aria-hidden="true">&#9672;</span> Alert settings</a>
+        <a class="nav-link" href="#transactions"><span class="nav-icon" aria-hidden="true">&#8644;</span> Transactions</a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="note-icon" aria-hidden="true">&#10022;</span>
+        <strong>A little more clarity.</strong>
+        <p>A simpler view of your financial picture, all in one place.</p>
+        <span class="note-tag">SAMPLE PREVIEW</span>
+      </div>
+      <div class="profile"><span class="avatar">D</span><span><strong>Demo workspace</strong><small>Personal overview</small></span></div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+        <div class="topbar-right">
+          <span class="workspace-status"><span class="status-dot"></span> Sample workspace</span>
+          <div class="notifications">
+            <button type="button" class="notification-bell" id="notification-toggle" aria-label="Notifications, 0 unread" aria-expanded="false" aria-controls="notification-panel">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-2 7-2 9h16c0-2-2-2-2-9"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+              <span class="notification-badge" id="notification-count" aria-hidden="true">0</span>
+            </button>
+            <span class="visually-hidden" id="notification-announcement" role="status"></span>
+            <section class="notification-panel" id="notification-panel" aria-labelledby="notification-title" hidden>
+              <div class="notification-header"><div><p class="section-kicker">IN-APP DEMO</p><h2 id="notification-title">Notifications</h2></div><button type="button" id="notification-mark-read" class="edit-rule">Mark all read</button></div>
+              <p class="notification-help">Demo alerts appear while this page is open and reset on refresh. No email or SMS is sent.</p>
+              <ul class="notification-list" id="notification-list"></ul>
+              <a class="detail-link" href="#alert-settings" id="notification-settings-link">View alert settings &rarr;</a>
+            </section>
+          </div>
+          <span class="top-avatar">D</span>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="panel timeline-panel" aria-labelledby="timeline-title">
+          <div class="timeline-heading"><div><p class="section-kicker">EXPLORE THE DEMO OVER TIME</p><h2 id="timeline-title">Financial timeline</h2></div><button type="button" class="secondary-button" id="timeline-today">Back to today</button></div>
+          <div class="timeline-controls">
+            <label for="timeline-start">From <input id="timeline-start" type="date" required></label>
+            <label for="timeline-end">To <input id="timeline-end" type="date" required></label>
+            <output id="timeline-label" for="timeline-start timeline-end" aria-live="polite"></output>
+          </div>
+          <div class="timeline-toolbar">
+            <div class="timeline-tool-group" role="group" aria-label="Move calendar scale">
+              <button type="button" class="timeline-tool" id="timeline-pan-left" aria-label="Show earlier dates">&larr;</button>
+              <button type="button" class="timeline-tool" id="timeline-pan-right" aria-label="Show later dates">&rarr;</button>
+              <span>Move calendar</span>
+            </div>
+            <div class="timeline-tool-group" role="group" aria-label="Zoom calendar scale">
+              <span>Calendar scale</span>
+              <button type="button" class="timeline-tool" id="timeline-zoom-out" aria-label="Zoom calendar out">&minus;</button>
+              <button type="button" class="timeline-tool" id="timeline-zoom-in" aria-label="Zoom calendar in">+</button>
+            </div>
+          </div>
+          <div class="timeline-ruler">
+            <div id="timeline-scale" class="timeline-scale" tabindex="0" role="group" aria-label="Calendar ruler" aria-describedby="timeline-instructions">
+              <div id="timeline-future-zone" class="timeline-future-zone" aria-hidden="true"><span>FUTURE SCENARIO</span></div>
+              <div id="timeline-grid" class="timeline-grid" aria-hidden="true"></div>
+              <div id="timeline-window" class="timeline-window" tabindex="0" role="group" aria-label="Move selected range" aria-describedby="timeline-instructions"><span>DRAG RANGE</span></div>
+              <div id="timeline-start-handle" class="timeline-handle timeline-handle-start" role="slider" tabindex="0" aria-label="Range start" aria-orientation="horizontal" aria-describedby="timeline-instructions"><span aria-hidden="true">&lsaquo;</span></div>
+              <div id="timeline-end-handle" class="timeline-handle timeline-handle-end" role="slider" tabindex="0" aria-label="Range end" aria-orientation="horizontal" aria-describedby="timeline-instructions"><span aria-hidden="true">&rsaquo;</span></div>
+            </div>
+            <div class="timeline-ends" id="timeline-ticks" aria-hidden="true"></div>
+          </div>
+          <p class="timeline-help" id="timeline-instructions">Drag the red window to move the range, or drag its handles to resize. Drag the background or use arrows to move the calendar. Focus the background and scroll, or use + / &minus; to zoom. Date fields and arrow keys also work.</p>
+          <p class="timeline-scale-status" id="timeline-scale-status" role="status"></p>
+          <p class="timeline-note" id="timeline-note" role="status"></p>
+          <p class="forecast-global-status" id="forecast-global-status" role="status"></p>
+        </section>
+        <section class="page-heading" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> YOUR FINANCIAL SNAPSHOT</p>
+            <h1 id="page-title">A clearer picture of <em>your money.</em></h1>
+            <p class="subtitle">Your finances, thoughtfully brought together in one place.</p>
+          </div>
+          <div class="as-of"><span>VIEWING END OF DAY</span><strong id="overview-date"></strong></div>
+        </section>
+
+        <section class="summary-grid" aria-label="Financial summary">
+          <a class="summary-card net-card" href="#detail-net-worth" data-detail="net-worth" aria-controls="detail-net-worth" aria-expanded="false">
+            <div class="card-top"><span>Net worth</span><span class="metric-icon" aria-hidden="true">&#10022;</span></div>
+            <p class="metric-value" id="net-worth"></p>
+            <p class="metric-detail" id="net-worth-note">Assets minus loans / sample snapshot</p>
+            <span class="card-action">View breakdown &rarr;</span>
+          </a>
+          <a class="summary-card" href="#detail-savings" data-detail="savings" aria-controls="detail-savings" aria-expanded="false">
+            <div class="card-top"><span>Total savings</span><span class="metric-icon mint-icon" aria-hidden="true">&#9673;</span></div>
+            <p class="metric-value" id="savings-value"></p>
+            <p class="metric-detail" id="savings-date-note"></p>
+            <span class="card-action">View breakdown &rarr;</span>
+          </a>
+          <a class="summary-card" href="#detail-investments" data-detail="investments" aria-controls="detail-investments" aria-expanded="false">
+            <div class="card-top"><span>Investments</span><span class="metric-icon lavender-icon" aria-hidden="true">&#9636;</span></div>
+            <p class="metric-value" id="investments-value"></p>
+            <p class="metric-detail" id="investment-date-note"></p>
+            <span class="card-action">View breakdown &rarr;</span>
+          </a>
+          <a class="summary-card" href="#detail-loans" data-detail="loans" aria-controls="detail-loans" aria-expanded="false">
+            <div class="card-top"><span>Outstanding loans</span><span class="metric-icon peach-icon" aria-hidden="true">&#9671;</span></div>
+            <p class="metric-value" id="loans-value"></p>
+            <p class="metric-detail" id="loans-date-note">Remaining sample balance</p>
+            <span class="card-action">View breakdown &rarr;</span>
+          </a>
+        </section>
+
+        <section class="overview-detail" id="detail-net-worth" aria-labelledby="net-detail-title" tabindex="-1" hidden>
+          <div class="detail-heading"><div><p class="section-kicker">OVERVIEW / NET WORTH</p><h2 id="net-detail-title">What makes up your net worth</h2><p class="panel-subtitle">Sample savings and investments, less the outstanding home loan.</p></div><button type="button" class="detail-close" aria-label="Close net worth breakdown">Close &times;</button></div>
+          <div class="dashboard-grid">
+          <section class="panel wealth-panel" aria-labelledby="wealth-title">
+            <div class="panel-header">
+              <div><p class="section-kicker">DATED SAMPLE DATA</p><h2 id="wealth-title">Your wealth over time</h2><p class="panel-subtitle">Observed snapshots and loan entries; future bars are projections. Earlier missing values are not estimated.</p></div>
+              <span class="period-pill">Selected range</span>
+            </div>
+            <div class="chart-summary"><strong id="chart-latest"></strong><span>net worth at range end</span></div>
+            <div class="chart" id="net-worth-chart" role="img">
+              <div class="chart-grid" id="chart-grid"><span></span><span></span><span></span><span></span><span>0</span></div>
+              <div class="chart-bars" id="chart-bars"></div>
+            </div>
+            <p class="chart-footnote"><span class="legend-dot"></span> Historical <span class="footnote-divider"></span> Purple: projected <span class="footnote-divider"></span> Grey: unavailable</p>
+          </section>
+
+          <section class="panel breakdown-panel" aria-labelledby="breakdown-title">
+            <div class="panel-header"><div><p class="section-kicker">SELECTED DATE</p><h2 id="breakdown-title">Assets and liabilities</h2><p class="panel-subtitle">Totals require all snapshots; see the cards for snapshot dates.</p></div></div>
+            <div class="net-calculation" aria-label="Net worth calculation">
+              <div><span>TOTAL ASSETS</span><strong id="assets-total"></strong></div>
+              <div><span>LESS LIABILITIES</span><strong id="liabilities-total"></strong></div>
+              <div><span>NET WORTH</span><strong id="net-calculation-total"></strong></div>
+            </div>
+            <div class="allocation-bar" role="img" aria-label="Savings and investments as a share of sample assets"><span id="savings-share"></span><span id="investment-share"></span></div>
+            <div class="breakdown-list" id="breakdown-list"></div>
+            <div class="balance-note"><span class="balance-icon" aria-hidden="true">&#10003;</span><span><strong>Illustration only.</strong><br>Past snapshots are independent. Future scenarios debit savings for loan payments, construction and investments. Property value is excluded. Forecast net worth is unavailable after a funding gap.</span></div>
+          </section>
+          </div>
+        </section>
+
+        <section class="overview-detail panel" id="detail-savings" aria-labelledby="savings-detail-title" tabindex="-1" hidden>
+          <div class="detail-heading"><div><p class="section-kicker">OVERVIEW / SAVINGS</p><h2 id="savings-detail-title">Savings breakdown</h2><p class="panel-subtitle">Two fictional accounts, shown as a share of total savings.</p></div><button type="button" class="detail-close" aria-label="Close savings breakdown">Close &times;</button></div>
+          <div class="detail-total"><span>TOTAL SAVINGS</span><strong id="savings-detail-total"></strong></div>
+          <div class="component-list" id="savings-components"></div>
+          <div class="forecast-section">
+            <div class="forecast-heading"><div><p class="section-kicker">INTEGRATED SCENARIO</p><h3>Savings outlook</h3></div><span class="forecast-badge">Projection, not actual</span></div>
+            <p class="forecast-help">Starting from the latest sample snapshot, assumed monthly income and living costs fund loan payments, construction and investment contributions; they are not inferred from recorded activity. A negative cash position is a funding gap, not assumed borrowing.</p>
+            <form id="savings-forecast-form" class="forecast-form">
+              <label>Monthly income (&#8377;)<input name="income" type="number" min="0" max="100000000" step="1" value="250000" required></label>
+              <label>Monthly living costs (&#8377;)<input name="living" type="number" min="0" max="100000000" step="1" value="100000" required></label>
+              <label>Savings interest (% per year)<input name="savingsRate" type="number" min="0" max="100" step="0.01" value="3" required></label>
+              <button type="submit" class="secondary-button">Apply savings assumptions</button>
+            </form>
+            <p class="forecast-summary" id="savings-forecast-summary" role="status"></p>
+            <div class="forecast-legend"><span>Observed sample</span><span>Projected scenario</span></div>
+            <svg id="savings-forecast-chart" class="forecast-chart" role="img"></svg>
+            <p class="forecast-help" id="savings-forecast-caption"></p>
+          </div>
+        </section>
+        <section class="overview-detail panel" id="detail-investments" aria-labelledby="investments-detail-title" tabindex="-1" hidden>
+          <div class="detail-heading"><div><p class="section-kicker">OVERVIEW / INVESTMENTS</p><h2 id="investments-detail-title">Investment breakdown</h2><p class="panel-subtitle">One sample snapshot only; no earlier valuations are available.</p></div><button type="button" class="detail-close" aria-label="Close investment breakdown">Close &times;</button></div>
+          <div class="detail-total"><span>TOTAL INVESTMENTS</span><strong id="investments-detail-total"></strong></div>
+          <div class="component-list" id="investments-components"></div>
+          <div class="forecast-section">
+            <div class="forecast-heading"><div><p class="section-kicker">INTEGRATED SCENARIO</p><h3>Investment outlook</h3></div><span class="forecast-badge">Projection, not actual</span></div>
+            <p class="forecast-help">Contributions come from projected savings. Returns are an assumption, not inferred from the single sample snapshot; losses and funding gaps are possible.</p>
+            <form id="investments-forecast-form" class="forecast-form">
+              <label>Monthly contribution (&#8377;)<input name="contribution" type="number" min="0" max="100000000" step="1" value="10000" required></label>
+              <label>Assumed return (% per year)<input name="investmentRate" type="number" min="-100" max="100" step="0.01" value="8" required></label>
+              <button type="submit" class="secondary-button">Apply investment assumptions</button>
+            </form>
+            <p class="forecast-summary" id="investments-forecast-summary" role="status"></p>
+            <div class="forecast-legend"><span>Observed sample</span><span>Projected scenario</span></div>
+            <svg id="investments-forecast-chart" class="forecast-chart" role="img"></svg>
+            <p class="forecast-help" id="investments-forecast-caption"></p>
+          </div>
+        </section>
+        <section class="overview-detail panel" id="detail-loans" aria-labelledby="loans-detail-title" tabindex="-1" hidden>
+          <div class="detail-heading"><div><p class="section-kicker">OVERVIEW / LOANS</p><h2 id="loans-detail-title">Home loan breakdown</h2><p class="panel-subtitle">Recorded history is principal only. Future scenarios include assumed interest; fees are excluded.</p></div><button type="button" class="detail-close" aria-label="Close loan breakdown">Close &times;</button></div>
+          <div class="tracker-stats">
+            <div><span>OPENING PRINCIPAL</span><strong id="loan-detail-opening"></strong></div>
+            <div><span>RECORDED PRINCIPAL REPAID</span><strong id="loan-detail-repaid"></strong></div>
+            <div><span>OUTSTANDING</span><strong id="loan-detail-outstanding"></strong></div>
+          </div>
+          <div class="tracker-progress-heading"><span>Recorded principal repaid</span><strong id="loan-detail-progress-label"></strong></div>
+          <div class="tracker-progress" role="progressbar" id="loan-detail-progress" aria-label="Recorded loan principal repaid" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+          <a class="detail-link" href="#trackers" id="open-loan-tracker">Open home loan tracker &rarr;</a>
+          <div class="forecast-section">
+            <div class="forecast-heading"><div><p class="section-kicker">INTEGRATED SCENARIO</p><h3>Loan payoff calculator</h3></div><span class="forecast-badge">Projection, not actual</span></div>
+            <p class="forecast-help">Monthly interest, EMI and recurring extra principal are hypothetical; fees, floating-rate changes and lender-specific rules are excluded. Payments come from projected savings.</p>
+            <form id="loan-forecast-form" class="forecast-form">
+              <label>Loan interest (% per year)<input name="loanRate" type="number" min="0" max="100" step="0.01" value="8.5" required></label>
+              <label>Target remaining tenure (months)<input name="tenure" type="number" min="1" max="600" step="1" value="120" required></label>
+              <label>EMI method<select name="emiMode"><option value="auto">Calculate from tenure</option><option value="manual">Enter EMI</option></select></label>
+              <label>Monthly EMI (&#8377;)<input name="emi" type="number" min="0" max="100000000" step="0.01" value="0" required disabled></label>
+              <label>Extra prepayment per month (&#8377;)<input name="prepayment" type="number" min="0" max="100000000" step="1" value="0" required></label>
+              <button type="submit" class="secondary-button">Apply loan assumptions</button>
+            </form>
+            <p class="forecast-summary" id="loan-forecast-summary" role="status"></p>
+            <p class="forecast-help" id="loan-forecast-suggestion"></p>
+            <div class="forecast-legend"><span>Observed sample</span><span>Projected scenario</span></div>
+            <svg id="loan-forecast-chart" class="forecast-chart" role="img"></svg>
+            <p class="forecast-help" id="loan-forecast-caption"></p>
+          </div>
+        </section>
+
+        <details class="trackers-section" id="trackers">
+          <summary class="trackers-heading">
+            <div><p class="section-kicker">EXPLORE YOUR TRACKERS</p><h2 id="trackers-title">A closer look at your goals</h2><p class="panel-subtitle">Try adding and removing fictional entries. Each tracker updates instantly.</p></div>
+            <span class="goals-toggle">Show / hide goals</span>
+          </summary>
+          <p class="tracker-notice">Balances and progress are through the range end; period totals cover both selected dates. Only recorded entries appear in the tables. Historical and future views are read-only for records; scenario assumptions remain adjustable. Alerts always reflect today. Changes reset on refresh. No Excel upload or real notifications are included.</p>
+          <div class="tracker-grid">
+            <section class="panel tracker-panel" aria-labelledby="loan-tracker-title">
+              <div class="tracker-title"><div><p class="section-kicker">SAMPLE TRACKER 01</p><h3 id="loan-tracker-title">Home loan</h3></div><span class="metric-icon peach-icon" aria-hidden="true">&#9671;</span></div>
+              <p class="panel-subtitle">Recorded repayments use a fictional opening balance of &#8377;7,00,000 and exclude interest and fees. Future balances include assumed interest.</p>
+              <div class="tracker-stats">
+                <div><span>OUTSTANDING AT END</span><strong id="loan-outstanding"></strong></div>
+                <div><span>RECORDED PRINCIPAL THROUGH END</span><strong id="loan-repaid"></strong></div>
+                <div><span>RECORDED PRINCIPAL IN RANGE</span><strong id="loan-period-repaid"></strong></div>
+              </div>
+              <div class="tracker-progress-heading"><span>Principal repaid</span><strong id="loan-progress-label"></strong></div>
+              <div class="tracker-progress" role="progressbar" id="loan-progress" aria-label="Loan principal repaid" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+              <p class="tracker-alert" id="loan-alert" role="status"></p>
+              <form id="loan-threshold-form" class="threshold-form">
+                <label for="loan-threshold">Alert when outstanding is at or below (&#8377;)</label>
+                <div class="threshold-fields"><input id="loan-threshold" name="threshold" type="number" min="0" max="700000" step="1" value="600000" required><button type="submit" class="secondary-button">Set alert</button></div>
+              </form>
+              <div class="tracker-table-wrap"><table class="tracker-table"><thead><tr><th scope="col">DATE</th><th scope="col">ENTRY</th><th scope="col">PRINCIPAL</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody id="loan-entries"></tbody></table></div>
+              <form id="loan-entry-form" class="entry-form">
+                <h4>Add a sample repayment</h4>
+                <p class="voice-help">Entries outside the selected range will not appear in the list.</p>
+                <div class="entry-fields"><label>Date<input name="date" type="date" required></label><label>Description<input name="description" type="text" maxlength="60" placeholder="e.g. Extra payment" required></label><label>Principal (&#8377;)<input name="amount" type="number" min="1" max="700000" step="1" placeholder="Whole rupees" required></label></div>
+                <p class="form-error" id="loan-error" role="alert"></p>
+                <button type="submit" class="primary-button">Add repayment</button>
+              </form>
+            </section>
+
+            <section class="panel tracker-panel" aria-labelledby="construction-tracker-title">
+              <div class="tracker-title"><div><p class="section-kicker">SAMPLE TRACKER 02</p><h3 id="construction-tracker-title">House construction</h3></div><span class="metric-icon mint-icon" aria-hidden="true">&#9638;</span></div>
+              <p class="panel-subtitle">Recorded expenses use a sample budget of &#8377;30,00,000; future views use the adjustable scenario budget.</p>
+              <div class="tracker-stats">
+                <div><span>SPENT THROUGH END</span><strong id="construction-spent"></strong></div>
+                <div><span id="construction-remaining-label">REMAINING AT END</span><strong id="construction-remaining"></strong></div>
+                <div><span>SPENT IN SELECTED RANGE</span><strong id="construction-period-spent"></strong></div>
+              </div>
+              <div class="tracker-progress-heading"><span>Budget used</span><strong id="construction-progress-label"></strong></div>
+              <div class="tracker-progress" role="progressbar" id="construction-progress" aria-label="Construction budget used" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+              <p class="tracker-alert" id="construction-alert" role="status"></p>
+              <form id="construction-threshold-form" class="threshold-form">
+                <label for="construction-threshold">Alert when budget used reaches (%)</label>
+                <div class="threshold-fields"><input id="construction-threshold" name="threshold" type="number" min="1" max="100" step="1" value="80" required><button type="submit" class="secondary-button">Set alert</button></div>
+              </form>
+              <div class="tracker-table-wrap"><table class="tracker-table"><thead><tr><th scope="col">DATE</th><th scope="col">ENTRY</th><th scope="col">AMOUNT</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody id="construction-entries"></tbody></table></div>
+              <form id="construction-entry-form" class="entry-form">
+                <h4>Add a sample expense</h4>
+                <p class="voice-help">Entries outside the selected range will not appear in the list.</p>
+                <div class="entry-fields"><label>Date<input name="date" type="date" required></label><label>Description<input name="description" type="text" maxlength="60" placeholder="e.g. Materials" required></label><label>Amount (&#8377;)<input name="amount" type="number" min="1" max="100000000" step="1" placeholder="Whole rupees" required></label></div>
+                <p class="form-error" id="construction-error" role="alert"></p>
+                <button type="submit" class="primary-button">Add expense</button>
+              </form>
+              <div class="forecast-section">
+                <div class="forecast-heading"><div><p class="section-kicker">INTEGRATED SCENARIO</p><h3>Construction outlook</h3></div><span class="forecast-badge">Projection, not actual</span></div>
+                <p class="forecast-help">Continue the recent sample spending rate or enter a monthly plan, through a completion date on a monthly anniversary of today. Dates shift as today changes. The scenario budget does not change current alerts or cap spending.</p>
+                <form id="construction-forecast-form" class="forecast-form">
+                  <label>Scenario budget (&#8377;)<input name="constructionBudget" type="number" min="1" max="1000000000" step="1" value="3000000" required></label>
+                  <label>Spending method<select name="constructionMode"><option value="trend">Recent 90-day sample trend</option><option value="manual">Enter monthly plan</option></select></label>
+                  <label>Monthly spending (&#8377;)<input name="constructionMonthly" type="number" min="0" max="100000000" step="0.01" value="0" required disabled></label>
+                  <label>Assumed completion date<select name="constructionMonths" required></select></label>
+                  <button type="submit" class="secondary-button">Apply construction assumptions</button>
+                </form>
+                <p class="forecast-summary" id="construction-forecast-summary" role="status"></p>
+                <div class="forecast-legend"><span>Observed sample</span><span>Projected scenario</span></div>
+                <svg id="construction-forecast-chart" class="forecast-chart" role="img"></svg>
+                <p class="forecast-help" id="construction-forecast-caption"></p>
+              </div>
+            </section>
+          </div>
+        </details>
+
+        <section class="panel alert-settings" id="alert-settings" aria-labelledby="alert-settings-title">
+          <div class="panel-header">
+            <div><p class="section-kicker">DEMO PREFERENCES</p><h2 id="alert-settings-title">Alert settings</h2><p class="panel-subtitle">These always reflect current conditions, not the selected historical date.</p></div>
+            <span class="period-pill">Preview only</span>
+          </div>
+          <p class="tracker-notice">Email and SMS are simulations: no messages are sent, no contact details are collected, and preferences reset on refresh. Real notifications require secure hosting and a delivery provider.</p>
+          <div class="alert-settings-grid">
+            <section class="alert-rule" aria-labelledby="loan-notification-title">
+              <h3 id="loan-notification-title">Home loan</h3>
+              <p class="alert-rule-description" id="loan-notification-rule"></p>
+              <button type="button" class="edit-rule" data-edit-rule="loan">Edit threshold in tracker &rarr;</button>
+              <fieldset class="notification-options">
+                <legend>Preview channels</legend>
+                <label><input type="checkbox" data-notification-type="loan" value="Email"> Email</label>
+                <label><input type="checkbox" data-notification-type="loan" value="SMS"> SMS</label>
+              </fieldset>
+              <p class="notification-status" id="loan-notification-status" role="status"></p>
+            </section>
+            <section class="alert-rule" aria-labelledby="construction-notification-title">
+              <h3 id="construction-notification-title">House construction</h3>
+              <p class="alert-rule-description" id="construction-notification-rule"></p>
+              <button type="button" class="edit-rule" data-edit-rule="construction">Edit threshold in tracker &rarr;</button>
+              <fieldset class="notification-options">
+                <legend>Preview channels</legend>
+                <label><input type="checkbox" data-notification-type="construction" value="Email"> Email</label>
+                <label><input type="checkbox" data-notification-type="construction" value="SMS"> SMS</label>
+              </fieldset>
+              <p class="notification-status" id="construction-notification-status" role="status"></p>
+            </section>
+          </div>
+          <div class="notification-example"><strong>Example message (not sent)</strong><p>A demo tracker alert was triggered. Open the application for details.</p></div>
+        </section>
+
+        <section class="panel transactions-panel" id="transactions" aria-labelledby="transactions-title">
+          <div class="panel-header transactions-header">
+            <div><p class="section-kicker">THE LATEST</p><h2 id="transactions-title">Recent activity</h2><p class="panel-subtitle">Fictional activity within the selected range, inclusive.</p></div>
+            <div class="filters" role="group" aria-label="Filter transactions">
+              <button type="button" class="filter active" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="filter" data-filter="income" aria-pressed="false">Income</button>
+              <button type="button" class="filter" data-filter="spending" aria-pressed="false">Spending</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">TRANSACTION</th><th scope="col">DATE</th><th scope="col">CATEGORY</th><th scope="col">AMOUNT</th></tr></thead>
+              <tbody id="transaction-rows"></tbody>
+            </table>
+          </div>
+          <p class="table-footer">Tracker entries are not bank transactions; savings snapshots are independent.</p>
+        </section>
+
+        <footer class="footer"><span>Made for a little more financial clarity.</span><span>Demo preview <span aria-hidden="true">&bull;</span> No real accounts connected</span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="assistant-widget">
+    <section class="assistant-panel" id="assistant-panel" aria-labelledby="assistant-title" hidden>
+      <div class="assistant-heading"><div><p class="section-kicker">DEMO ASSISTANT</p><h2 id="assistant-title">Tell me what to add</h2></div><button type="button" id="assistant-close" class="assistant-close" aria-label="Close assistant">&times;</button></div>
+      <p class="assistant-disclaimer">Fictional data only. Speech may be sent to your browser's speech provider. Tap to speak; nothing is added without confirmation.</p>
+      <p class="voice-help" id="assistant-timeline-note"></p>
+      <button type="button" id="assistant-microphone" class="voice-button">Use microphone</button>
+      <p class="voice-help">Try: "Add 5000 rupees for cement to construction today."</p>
+      <p class="voice-status" id="assistant-status" role="status"></p>
+      <label class="assistant-label" for="assistant-transcript">Recognized speech</label>
+      <textarea id="assistant-transcript" rows="2" readonly placeholder="Your spoken sample will appear here."></textarea>
+      <form id="assistant-form">
+        <h3>Review before adding</h3>
+        <label class="assistant-label">Tracker
+          <select name="tracker" required>
+            <option value="">Choose a tracker</option>
+            <option value="construction">House construction expense</option>
+            <option value="loan">Home loan principal repayment</option>
+          </select>
+        </label>
+        <div class="entry-fields">
+          <label>Date<input name="date" type="date" required></label>
+          <label>Amount (&#8377;)<input name="amount" type="number" min="1" max="100000000" step="1" required></label>
+        </div>
+        <label class="assistant-label">Description<input name="description" type="text" maxlength="60" required></label>
+        <p class="form-error" id="assistant-error" role="alert"></p>
+        <button type="submit" class="primary-button">Confirm and add</button>
+      </form>
+    </section>
+    <button type="button" class="assistant-toggle" id="assistant-toggle" aria-expanded="false" aria-controls="assistant-panel">Voice assistant</button>
+  </div>
+</body>
+</html>
