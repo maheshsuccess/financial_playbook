@@ -116,7 +116,7 @@ function renderTimelineSelection() {
   setText("timeline-note", selectedDate > today
     ? "Future view: purple values are hypothetical, based on whole monthly steps through the range end. Record edits are disabled; alerts reflect today."
     : isTodayView()
-      ? "Balances are at the range end; activity and period totals cover the inclusive range. Adjust fictional assumptions on each breakdown to explore future scenarios."
+      ? "Balances are at the range end; activity and period totals cover the inclusive range. Adjust assumptions on each breakdown to explore future scenarios."
       : "Historical view is read-only. Balances are at the range end; activity and period totals cover the inclusive range. Alerts reflect today.");
   renderTimelineRuler();
 }

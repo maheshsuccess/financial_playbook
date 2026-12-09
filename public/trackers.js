@@ -1,25 +1,17 @@
 "use strict";
 
-// Sample trackers are intentionally reset on every page load.
 const trackers = {
   loan: {
     startDate: "2026-09-01",
-    openingBalance: 700000,
-    threshold: 600000,
-    entries: [
-      { date: "2026-10-25", description: "Principal payment", amount: 50000 },
-      { date: "2026-11-25", description: "Principal payment", amount: 30000 }
-    ]
+    openingBalance: 0,
+    threshold: 0,
+    entries: []
   },
   construction: {
     startDate: "2026-09-01",
-    budget: 3000000,
+    budget: 0,
     threshold: 80,
-    entries: [
-      { date: "2026-09-10", description: "Foundation work", amount: 800000 },
-      { date: "2026-10-15", description: "Materials", amount: 650000 },
-      { date: "2026-11-12", description: "Labour", amount: 350000 }
-    ]
+    entries: []
   }
 };
 
@@ -41,7 +33,7 @@ function loanAt(date) {
 
 function trackerActivity() {
   return ["loan", "construction"].flatMap((type) => trackers[type].entries.map((entry) => ({
-    name: entry.description, description: "Sample tracker entry (not a bank transaction)",
+    name: entry.description, description: "Tracker entry (not a bank transaction)",
     date: entry.date, category: type === "loan" ? "Loan" : "Construction",
     amount: -entry.amount, type: "spending", icon: type === "loan" ? "H" : "C"
   })));
@@ -105,7 +97,7 @@ function renderNotificationPreview(type) {
   const channels = Array.from(document.querySelectorAll(`[data-notification-type="${type}"]:checked`), (input) => input.value);
   setText(`${type}-notification-rule`, type === "loan"
     ? `Rule: outstanding is at or below ${money.format(tracker.threshold)}.`
-    : `Rule: spending reaches ${tracker.threshold}% of the sample budget.`);
+    : `Rule: spending reaches ${tracker.threshold}% of the budget.`);
   const condition = today < tracker.startDate ? "Current condition unavailable." : triggered ? "Current condition met." : "Current condition not met.";
   const selection = channels.length ? `${channels.join(" and ")} selected for preview.` : "No preview channels selected.";
   setText(`${type}-notification-status`, `${condition} ${selection} No messages will be sent.`);
@@ -127,24 +119,26 @@ function renderTracker(type, evaluateAlerts) {
     setText("loan-outstanding", displayAmount(outstanding));
     setText("loan-repaid", displayAmount(total));
     setText("loan-period-repaid", displayAmount(periodTotal));
-    updateProgress(type, total === null ? null : total / tracker.openingBalance * 100);
-    triggered = liveTotal !== null && tracker.openingBalance - liveTotal <= tracker.threshold;
-    alert.textContent = liveTotal === null ? "Current alert unavailable before the sample start date." : triggered
-      ? `Current alert: outstanding is at or below ${money.format(tracker.threshold)}.`
-      : `Current alert: outstanding is above ${money.format(tracker.threshold)}.`;
+    updateProgress(type, total === null || tracker.openingBalance === 0 ? null : total / tracker.openingBalance * 100);
+    triggered = liveTotal !== null && tracker.openingBalance > 0 && tracker.openingBalance - liveTotal <= tracker.threshold;
+    alert.textContent = liveTotal === null ? "Current alert unavailable before the profile start date."
+      : tracker.openingBalance === 0 ? "No loan balance was entered."
+        : triggered ? `Current alert: outstanding is at or below ${money.format(tracker.threshold)}.`
+          : `Current alert: outstanding is above ${money.format(tracker.threshold)}.`;
   } else {
     const budget = future && forecastInputs ? forecastInputs.budget : tracker.budget;
-    const difference = total === null ? null : budget - total;
-    const percentage = total === null ? null : total / budget * 100;
+    const difference = total === null || budget === 0 ? null : budget - total;
+    const percentage = total === null || budget === 0 ? null : total / budget * 100;
     setText("construction-spent", displayAmount(total));
     setText("construction-period-spent", displayAmount(periodTotal));
-    setText("construction-remaining-label", difference !== null && difference < 0 ? "OVER BUDGET AT END" : "REMAINING AT END");
+    setText("construction-remaining-label", budget === 0 ? "BUDGET NOT SET" : difference !== null && difference < 0 ? "OVER BUDGET AT END" : "REMAINING AT END");
     setText("construction-remaining", displayAmount(difference === null ? null : Math.abs(difference)));
     updateProgress(type, percentage);
-    triggered = liveTotal !== null && liveTotal * 100 >= tracker.budget * tracker.threshold;
-    alert.textContent = liveTotal === null ? "Current alert unavailable before the sample start date." : triggered
-      ? `Current alert: spending has reached the ${tracker.threshold}% budget threshold.`
-      : `Current alert: spending is below the ${tracker.threshold}% budget threshold.`;
+    triggered = liveTotal !== null && tracker.budget > 0 && liveTotal * 100 >= tracker.budget * tracker.threshold;
+    alert.textContent = liveTotal === null ? "Current alert unavailable before the profile start date." : tracker.budget === 0
+      ? "No construction budget was entered."
+      : triggered ? `Current alert: spending has reached the ${tracker.threshold}% budget threshold.`
+        : `Current alert: spending is below the ${tracker.threshold}% budget threshold.`;
   }
   for (const id of type === "loan" ? ["loan-outstanding"] : ["construction-spent", "construction-period-spent", "construction-remaining"]) {
     document.getElementById(id).classList.toggle("is-projected", future);
@@ -188,10 +182,6 @@ function refreshTimelineView(evaluateAlerts) {
     document.querySelectorAll(`[data-notification-type="${type}"], [data-edit-rule="${type}"]`).forEach((control) => { control.disabled = readOnly; });
     renderTracker(type, evaluateAlerts);
   }
-  document.querySelector('#assistant-form input[name="date"]').min = sampleStart;
-  document.querySelector('#assistant-form input[name="date"]').max = today;
-  document.querySelector('#assistant-form button[type="submit"]').disabled = readOnly;
-  setText("assistant-timeline-note", readOnly ? "Historical and future views are read-only. Return to today to add an entry." : "You can add entries dated from the sample start through today.");
   refreshOverview();
   renderTransactions(transactionFilter);
   renderForecasts();

@@ -45,7 +45,7 @@ function refreshForecastModel() {
   const investments = latestSnapshot(demo.investmentSnapshots, today);
   const loan = loanAt(today);
   if (!savings || !investments || loan === null || today < trackers.construction.startDate) {
-    forecastError = "Starting sample savings, investment, loan and construction data must all be available as of today.";
+    forecastError = "Starting savings, investment, loan and construction values must be available as of today.";
     return;
   }
   if (forecastAssumptions.constructionMode === "trend" && forecastTrend === null) {
@@ -164,7 +164,7 @@ function drawForecastChart(type) {
     return element;
   };
   svg.setAttribute("viewBox", "0 0 600 165");
-  svg.setAttribute("aria-label", `${type} chart. Solid green is observed sample data; dashed purple is a monthly forecast. Selected date ${formatDate(selectedDate)}. ${forecastError || "Forecasts are assumptions, not actual values."}`);
+  svg.setAttribute("aria-label", `${type} chart. Solid green is recorded starting data; dashed purple is a monthly forecast. Selected date ${formatDate(selectedDate)}. ${forecastError || "Forecasts are assumptions, not actual values."}`);
   node("line", { x1: 50, x2: 580, y1: 130, y2: 130, class: "forecast-axis" });
   for (const [value, position] of [[high, 18], [low, 130]]) {
     const label = node("text", { x: 45, y: position, "text-anchor": "end", class: "forecast-axis-label" });
@@ -208,7 +208,7 @@ function renderForecasts() {
     constructionForm.elements.namedItem("constructionMonthly").value = forecastTrend === null ? "" : forecastTrend.toFixed(2);
   }
   const selected = selectedDate > today ? forecastAt(selectedDate) : null;
-  let status = "Fictional scenario only; assumptions reset on refresh. Apply changes to update all forecasts. Scenario controls remain available in every timeline view.";
+  let status = "Illustrative scenario only; assumptions reset on refresh. Apply changes to update all forecasts.";
   if (forecastError) status = `Forecast unavailable: ${forecastError} ${status}`;
   else if (selected && selected.fundingGap) status = `Funding gap up to ${money.format(selected.fundingGap)} by ${formatDate(selectedDate)}; no borrowing is modelled. Projected net worth and total assets are unavailable, and all other projections depend on unmodelled funding. ${status}`;
   else if (selected) status = `Future values are projections, not actual records; monthly flows are applied on each monthly anniversary of today. ${status}`;
@@ -216,7 +216,7 @@ function renderForecasts() {
 
   const caption = {
     savings: "Observed snapshots only; connecting lines do not establish intermediate balances. The latest snapshot is carried forward to today if stale. Projected cash below zero represents a funding gap.",
-    investments: "The sample contains only one investment snapshot: one observed point, not an inferred historical trend. The latest snapshot is carried forward if stale.",
+    investments: "The profile contains one starting investment value; returns are assumptions, not an inferred historical trend.",
     loan: "Observed loan history records principal only and excludes historical interest. Future interest and payments are modelled monthly.",
     construction: "Observed totals are recorded expenses; future spending continues through the assumed completion month, even beyond budget."
   };
@@ -248,5 +248,8 @@ function renderForecasts() {
   const completion = forecastPoints[constructionMonths];
   const difference = budget - completion.construction;
   const method = forecastAssumptions.constructionMode === "trend" ? "90-day total divided by three" : "manual plan";
-  setText("construction-forecast-summary", `${money.format(constructionMonthly)} per month (${method}) through ${formatDate(completion.date)}: projected ${money.format(completion.construction)}, ${difference < 0 ? `${money.format(-difference)} over` : `${money.format(difference)} under`} the ${money.format(budget)} budget. At ${when}: ${money.format(point.construction)} spent.${gap}`);
+  const constructionSummary = budget === 0
+    ? `No construction budget set; projected spend is ${money.format(completion.construction)} through ${formatDate(completion.date)}.`
+    : `${money.format(constructionMonthly)} per month (${method}) through ${formatDate(completion.date)}: projected ${money.format(completion.construction)}, ${difference < 0 ? `${money.format(-difference)} over` : `${money.format(difference)} under`} the ${money.format(budget)} budget.`;
+  setText("construction-forecast-summary", `${constructionSummary} At ${when}: ${money.format(point.construction)} spent.${gap}`);
 }

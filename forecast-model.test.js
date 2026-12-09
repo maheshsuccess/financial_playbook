@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const model = require("./forecast-model.js");
+const model = require("./public/forecast-model.js");
 
 const base = {
   anchorDate: "2026-01-31", savings: 1000, investments: 100, loan: 300,

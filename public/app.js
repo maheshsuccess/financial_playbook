@@ -1,20 +1,9 @@
 "use strict";
 
-// All figures are fictional, expressed in whole rupees for this static demo.
 const demo = {
-  savingsSnapshots: [
-    { date: "2026-09-01", components: [{ label: "Everyday savings", value: 270000 }, { label: "Emergency fund", value: 175000 }] },
-    { date: "2026-10-01", components: [{ label: "Everyday savings", value: 285000 }, { label: "Emergency fund", value: 180000 }] },
-    { date: "2026-11-30", components: [{ label: "Everyday savings", value: 300000 }, { label: "Emergency fund", value: 185000 }] }
-  ],
-  investmentSnapshots: [
-    { date: "2026-11-30", components: [{ label: "Mutual funds", value: 760000 }, { label: "Fixed deposits", value: 525000 }] }
-  ],
-  transactions: [
-    { name: "Monthly salary", description: "Sample income", date: "2026-11-28", category: "Income", amount: 125000, type: "income", icon: "S" },
-    { name: "Groceries", description: "Sample expense", date: "2026-11-21", category: "Everyday", amount: -3240, type: "spending", icon: "G" },
-    { name: "Electricity bill", description: "Sample expense", date: "2026-11-18", category: "Utilities", amount: -1860, type: "spending", icon: "E" }
-  ]
+  savingsSnapshots: [],
+  investmentSnapshots: [],
+  transactions: []
 };
 
 const money = new Intl.NumberFormat("en-IN", {
@@ -24,7 +13,7 @@ const money = new Intl.NumberFormat("en-IN", {
 });
 const setText = (id, value) => { document.getElementById(id).textContent = value; };
 const sumComponents = (components) => components.reduce((total, item) => total + item.value, 0);
-const sampleStart = "2026-09-01";
+let sampleStart = "2026-09-01";
 const formatDate = (date) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
 const dayNumber = (date) => Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400000);
 const dayDate = (day) => new Date(day * 86400000).toISOString().slice(0, 10);
@@ -71,14 +60,14 @@ const markNotificationsRead = document.getElementById("notification-mark-read");
 function renderNotifications() {
   const unread = notificationItems.filter((item) => !item.read).length;
   setText("notification-count", String(unread));
-  setText("notification-announcement", `${unread} unread demo notifications.`);
+  setText("notification-announcement", `${unread} unread notifications.`);
   notificationToggle.setAttribute("aria-label", `Notifications, ${unread} unread`);
   markNotificationsRead.disabled = unread === 0;
   notificationList.replaceChildren();
   if (!notificationItems.length) {
     const empty = document.createElement("li");
     empty.className = "notification-empty";
-    empty.textContent = "No demo notifications yet.";
+    empty.textContent = "No notifications yet.";
     notificationList.append(empty);
     return;
   }
@@ -97,7 +86,7 @@ function renderNotifications() {
 function recordTrackerAlert(type, triggered) {
   if (triggered && !thresholdStates[type]) {
     const name = type === "loan" ? "Home loan" : "House construction";
-    notificationItems.push({ message: `${name}: demo alert threshold reached.`, read: false });
+    notificationItems.push({ message: `${name}: alert threshold reached.`, read: false });
     renderNotifications();
   }
   thresholdStates[type] = triggered;
@@ -158,8 +147,8 @@ function refreshOverview() {
   setText("investments-detail-total", displayAmount(investmentsTotal));
   setText("savings-date-note", future ? "Projected total; starting " + snapshotNote(data.savings, today) : snapshotNote(data.savings, selectedDate));
   setText("investment-date-note", future ? "Projected total; starting " + snapshotNote(data.investments, today) : snapshotNote(data.investments, selectedDate));
-  setText("net-worth-note", future ? "Projected assets minus loans / scenario" : "Assets minus loans / sample snapshot");
-  setText("loans-date-note", future ? "Projected loan balance / scenario" : "Remaining sample balance");
+  setText("net-worth-note", future ? "Projected assets minus loans / scenario" : "Assets minus loans / current profile");
+  setText("loans-date-note", future ? "Projected loan balance / scenario" : "Current loan balance");
   renderComponents("savings-components", future ? null : data.savings && data.savings.components, savingsTotal);
   renderComponents("investments-components", future ? null : data.investments && data.investments.components, investmentsTotal);
   if (future) {
@@ -174,7 +163,7 @@ function refreshOverview() {
   document.getElementById("investment-share").style.width = `${assets ? investmentsTotal / assets * 100 : 0}%`;
   document.querySelector(".allocation-bar").setAttribute("aria-label", assets === null
     ? "Asset allocation unavailable because starting data or funding is insufficient"
-    : "Savings and investments as a share of sample assets");
+    : "Savings and investments as a share of assets");
   setText("assets-total", displayAmount(assets));
   setText("net-worth", displayAmount(netWorth));
   setText("liabilities-total", displayAmount(loan));
@@ -247,7 +236,8 @@ window.addEventListener("hashchange", openHashTarget);
 openHashTarget();
 
 function renderWealthChart() {
-  const dates = [...new Set([selectedStart, ...["2026-09-30", "2026-10-31", "2026-11-30", today].filter((date) => date > selectedStart && date < selectedDate),
+  const recordedDates = [...demo.savingsSnapshots, ...demo.investmentSnapshots].map((snapshot) => snapshot.date);
+  const dates = [...new Set([selectedStart, ...[...recordedDates, today].filter((date) => date > selectedStart && date < selectedDate),
     ...(selectedDate > today ? forecastChartDates(selectedStart, selectedDate) : [])])].sort();
   if (!dates.includes(selectedDate)) dates.push(selectedDate);
   const points = dates.map((date) => ({ date, value: overviewAt(date).netWorth }));
@@ -318,6 +308,67 @@ function renderTransactions(filter) {
     row.append(nameCell, dateCell, categoryCell, amountCell);
     rows.append(row);
   });
+}
+
+function configureWorkspace(profile) {
+  const start = today;
+  sampleStart = start;
+  demo.savingsSnapshots = [{ date: start, components: [{ label: "Savings", value: profile.savings }] }];
+  demo.investmentSnapshots = [{ date: start, components: [{ label: "Investments", value: profile.investments }] }];
+  demo.transactions = [];
+
+  trackers.loan.startDate = start;
+  trackers.loan.openingBalance = profile.loan;
+  trackers.loan.threshold = Math.floor(profile.loan * 0.85);
+  trackers.loan.entries = [];
+  trackers.construction.startDate = start;
+  trackers.construction.budget = profile.constructionBudget;
+  trackers.construction.threshold = 80;
+  trackers.construction.entries = profile.constructionSpent > 0
+    ? [{ date: start, description: "Opening amount already spent", amount: profile.constructionSpent }]
+    : [];
+
+  Object.assign(forecastAssumptions, {
+    income: profile.monthlyIncome,
+    living: profile.monthlyExpenses,
+    savingsRate: profile.savingsRate,
+    contribution: profile.monthlyContribution,
+    investmentRate: profile.investmentRate,
+    loanRate: profile.loanRate,
+    tenure: profile.loanTenure,
+    emiMode: "auto",
+    emi: 0,
+    prepayment: 0,
+    constructionMode: "manual",
+    constructionMonthly: profile.constructionMonthly,
+    constructionMonths: 12,
+    constructionBudget: profile.constructionBudget
+  });
+
+  document.querySelectorAll(".forecast-form input, .forecast-form select").forEach((control) => {
+    if (Object.prototype.hasOwnProperty.call(forecastAssumptions, control.name)) {
+      control.value = String(forecastAssumptions[control.name]);
+    }
+  });
+  document.querySelector('#construction-forecast-form select[name="constructionMode"]')
+    .dispatchEvent(new Event("change", { bubbles: true }));
+  document.getElementById("loan-threshold").max = String(Math.max(0, trackers.loan.openingBalance));
+  document.querySelector('#loan-entry-form input[name="amount"]').max = String(Math.max(1, trackers.loan.openingBalance));
+  document.getElementById("loan-threshold").value = String(trackers.loan.threshold);
+  document.getElementById("construction-threshold").value = String(trackers.construction.threshold);
+  document.querySelector('#construction-forecast-form input[name="constructionBudget"]').min = "0";
+  document.querySelector('#construction-forecast-form input[name="constructionBudget"]').value = String(profile.constructionBudget);
+  document.querySelector('#construction-forecast-form input[name="constructionMonthly"]').value = String(profile.constructionMonthly);
+
+  notificationItems.splice(0);
+  thresholdStates.loan = false;
+  thresholdStates.construction = false;
+  selectedStart = start;
+  selectedDate = start;
+  viewStart = dayNumber(start);
+  viewEnd = dayNumber(ForecastModel.monthDate(start, 3)) + 1;
+  renderTimelineSelection();
+  refreshTimelineView(true);
 }
 
 document.querySelectorAll(".filter").forEach((button) => {
